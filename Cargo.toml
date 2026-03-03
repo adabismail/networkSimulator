@@ -1,0 +1,12 @@
+[package]
+name = "netsim"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Discrete-event network simulator covering the TCP/IP stack from bits to applications"
+publish = false
+
+[dependencies]
+
+[profile.release]
+debug = false
