@@ -1,8 +1,9 @@
+#[macro_use]
+mod log;
+
 mod rng;
 mod sim;
 
-use std::process::ExitCode;
-
-fn main() -> ExitCode {
-    ExitCode::SUCCESS
+fn main() {
+    let _ = log::configure(true, None);
 }
