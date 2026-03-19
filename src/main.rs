@@ -1,6 +1,7 @@
 #[macro_use]
 mod log;
 
+mod datalink;
 mod rng;
 mod sim;
 
