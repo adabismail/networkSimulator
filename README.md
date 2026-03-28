@@ -2,5 +2,7 @@
 
 Discrete-event network stack simulator written in Rust.
 
-## Status
-Initial project scaffold.
+## Implemented So Far
+- Simulation clock, RNG, and per-layer logging
+- Ethernet framing, CRC32, and SW/GBN/SR ARQ
+- Starting IPv4 and network layer modules

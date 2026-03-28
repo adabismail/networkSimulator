@@ -3,6 +3,7 @@ mod log;
 
 mod arq;
 mod datalink;
+mod net;
 mod rng;
 mod sim;
 
