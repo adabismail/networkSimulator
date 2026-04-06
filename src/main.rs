@@ -7,6 +7,12 @@ mod net;
 mod rng;
 mod sim;
 
-fn main() {
-    let _ = log::configure(true, None);
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    if let Err(e) = log::configure(true, None) {
+        eprintln!("netsim: {e}");
+        return ExitCode::from(2);
+    }
+    ExitCode::SUCCESS
 }
