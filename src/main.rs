@@ -6,6 +6,7 @@ mod datalink;
 mod net;
 mod rng;
 mod sim;
+mod transport;
 
 use std::process::ExitCode;
 
