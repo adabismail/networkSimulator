@@ -5,6 +5,7 @@ mod arq;
 mod datalink;
 mod net;
 mod rng;
+mod scenario;
 mod sim;
 mod transport;
 
