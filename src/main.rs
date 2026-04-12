@@ -1,6 +1,7 @@
 #[macro_use]
 mod log;
 
+mod app;
 mod arq;
 mod datalink;
 mod net;
