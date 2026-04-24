@@ -5,6 +5,7 @@ mod app;
 mod arq;
 mod datalink;
 mod net;
+mod node;
 mod phy;
 mod rng;
 mod scenario;
