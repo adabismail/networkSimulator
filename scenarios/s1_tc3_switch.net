@@ -1,0 +1,39 @@
+# Submission 1, test case 3
+# A switch with five end devices. The cables run half duplex, so a host and
+# its switch port share the wire and use CSMA/CD (access control). On top of
+# that the three flow control protocols run between pairs of hosts, each
+# with one frame corrupted on the way (CRC catches it, ARQ recovers).
+
+title S1-TC3  Switch with five end devices - learning, CSMA/CD, flow control
+
+host PC1..PC5
+switch S1 ports=5
+link PC1 S1 duplex=half
+link PC2 S1 duplex=half
+link PC3 S1 duplex=half
+link PC4 S1 duplex=half
+link PC5 S1 duplex=half
+
+show topology
+
+at 0      note address learning: S1 starts with an empty table
+at 0      send PC1 PC2 "first frame - S1 does not know PC2 yet"
+at 1ms    send PC2 PC1 "reply - S1 already learned PC1"
+at 2ms    show mac S1
+
+at 3ms    note access control: PC2 broadcasts, and PC1 starts sending at the exact moment S1 floods it towards PC1
+at 3ms    broadcast PC2 "anyone there?"
+at 3.0532ms send PC1 PC3 "this one collides with the flood on PC1's cable"
+
+at 5ms    note Stop-and-Wait PC1 -> PC2, frame 2 corrupted on the way
+at 5ms    arq PC1 PC2 mode=sw frames=4 lose=2
+
+at 40ms   note Go-Back-N PC3 -> PC4, window 4, frame 3 corrupted on the way
+at 40ms   arq PC3 PC4 mode=gbn window=4 frames=8 lose=3
+
+at 80ms   note Selective Repeat PC5 -> PC1, window 4, frame 3 corrupted on the way
+at 80ms   arq PC5 PC1 mode=sr window=4 frames=8 lose=3
+
+at 120ms  show mac S1
+at 120ms  show domains
+at 120ms  show stats

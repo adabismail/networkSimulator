@@ -1,0 +1,36 @@
+# Submission 1, test case 4
+# Two hub stars of five end devices each, the two hubs joined by a switch.
+# Expected: 2 collision domains (one per hub) and 1 broadcast domain.
+
+title S1-TC4  Two hub stars joined by a switch
+
+host PC1..PC10
+hub H1 ports=6
+hub H2 ports=6
+switch S1 ports=2
+
+link PC1 H1
+link PC2 H1
+link PC3 H1
+link PC4 H1
+link PC5 H1
+link PC6 H2
+link PC7 H2
+link PC8 H2
+link PC9 H2
+link PC10 H2
+link H1 S1
+link H2 S1
+
+show topology
+
+at 0      send PC1 PC7 "PC1 to PC7 across the switch"
+at 3ms    send PC7 PC1 "PC7 answers PC1"
+at 6ms    send PC3 PC9 "PC3 to PC9, now S1 knows where PC3 is"
+at 9ms    note PC2 -> PC3 stays on hub H1, S1 hears it but filters it
+at 9ms    send PC2 PC3 "local to hub H1"
+at 12ms   send PC8 PC4 "PC8 to PC4, S1 has not seen PC4 yet"
+at 15ms   broadcast PC10 "a broadcast reaches all ten"
+at 20ms   show mac S1
+at 20ms   show domains
+at 20ms   show stats

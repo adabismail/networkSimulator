@@ -1,0 +1,21 @@
+# Submission 1, test case 1
+# Two end devices with a dedicated cable between them.
+# The third frame on the cable gets a bit flipped by noise, so the receiver's
+# CRC check throws it away.
+
+title S1-TC1  Two end devices on a dedicated link
+
+host PC1 PC2
+link PC1 PC2 delay=5us bw=10M drop=3
+
+show topology
+
+at 0      send PC1 PC2 "Hello PC2, this is PC1"
+at 1ms    send PC2 PC1 "Hi PC1, got it"
+at 2ms    send PC1 PC2 "this frame will be hit by noise"
+at 3ms    send PC1 PC2 "and this one goes through"
+at 4ms    note both ends talk at the same moment - the cable is full duplex, so no collision
+at 4ms    send PC1 PC2 "full duplex A->B"
+at 4ms    send PC2 PC1 "full duplex B->A"
+at 5ms    show domains
+at 5ms    show stats

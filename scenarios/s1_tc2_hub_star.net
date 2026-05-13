@@ -1,0 +1,26 @@
+# Submission 1, test case 2
+# Star topology: five end devices around a hub. The hub repeats every bit to
+# every other port, so all stations hear every frame and only the addressee
+# keeps it. Three stations starting at the same instant shows CSMA/CD with
+# binary exponential backoff.
+
+title S1-TC2  Star topology - five end devices on a hub
+
+host PC1..PC5
+hub H1 ports=5
+link PC1 H1
+link PC2 H1
+link PC3 H1
+link PC4 H1
+link PC5 H1
+
+show topology
+
+at 0      send PC1 PC3 "Hello PC3"
+at 1ms    note PC2, PC4 and PC5 all start sending at the same instant
+at 1ms    send PC2 PC5 "frame from PC2"
+at 1ms    send PC4 PC1 "frame from PC4"
+at 1ms    send PC5 PC2 "frame from PC5"
+at 30ms   broadcast PC3 "hello everyone"
+at 40ms   show domains
+at 40ms   show stats
