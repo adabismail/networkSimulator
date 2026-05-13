@@ -1,0 +1,49 @@
+# Submission 2, test case 2
+# Dynamic routing with RIPv2 on a triangle of routers, each with its own LAN.
+# Tables converge within a couple of seconds thanks to triggered updates.
+# At 40s the R1-R3 cable is cut: R1 keeps using the dead route until it times
+# out (180s without an update), then switches to the longer path via R2.
+#
+# Tip: run with --layers rip,ip,icmp to see just the routing side.
+
+S2-TC2 RIPv2 convergence and failover
+
+host PC1 PC2 PC3
+router R1 ports=3
+router R2 ports=3
+router R3 ports=3
+
+link R1:eth0 PC1 bw=100M
+link R2:eth0 PC2 bw=100M
+link R3:eth0 PC3 bw=100M
+link R1:eth1 R2:eth1 bw=100M delay=50us
+link R2:eth2 R3:eth1 bw=100M delay=50us
+link R3:eth2 R1:eth2 bw=100M delay=50us
+
+ip PC1 10.1.0.10/24 gw 10.1.0.1
+ip PC2 10.2.0.10/24 gw 10.2.0.1
+ip PC3 10.3.0.10/24 gw 10.3.0.1
+ip R1:eth0 10.1.0.1/24
+ip R2:eth0 10.2.0.1/24
+ip R3:eth0 10.3.0.1/24
+ip R1:eth1 192.168.12.1/30
+ip R2:eth1 192.168.12.2/30
+ip R2:eth2 192.168.23.1/30
+ip R3:eth1 192.168.23.2/30
+ip R3:eth2 192.168.31.1/30
+ip R1:eth2 192.168.31.2/30
+
+rip R1..R3
+
+show routes R1
+
+at 3s     show routes R1
+at 3s     ping PC1 10.3.0.10 count=1
+at 35s    show routes R2
+at 40s    note the cable between R1 and R3 is cut
+at 40s    linkdown R1 R3
+at 41s    note R1 still believes in the direct route, so this ping is lost
+at 41s    ping PC1 10.3.0.10 count=1
+at 250s   show routes R1
+at 250s   ping PC1 10.3.0.10 count=1
+end 255s
