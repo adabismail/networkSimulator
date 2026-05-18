@@ -1,0 +1,32 @@
+# Submission 3, test case 1
+# Chat service (well-known port 194) between two LANs through a router.
+# Two chat processes on PC1 connect at the same time. Each gets its own
+# ephemeral port (49152, 49153), and the server tells the two conversations
+# apart by that port, which is what process-to-process delivery means.
+# PC2's LAN is a hub, so the router and PC2 share the wire (CSMA/CD).
+
+title S3-TC1  Chat across two LANs - full stack, two processes on one host
+
+host PC1 PC2 PC3
+switch S1 ports=3
+hub H1 ports=3
+router R1 ports=2
+
+link PC1 S1 bw=100M
+link PC3 S1 bw=100M
+link R1:eth0 S1 bw=100M
+link R1:eth1 H1
+link PC2 H1
+
+ip PC1 192.168.10.11/24 gw 192.168.10.1
+ip PC3 192.168.10.13/24 gw 192.168.10.1
+ip R1:eth0 192.168.10.1/24
+ip R1:eth1 192.168.20.1/24
+ip PC2 192.168.20.22/24 gw 192.168.20.1
+
+serve PC2 chat replies="hey, all good here|yes, see you in the lab|bye!"
+
+at 0      chat PC1 192.168.20.22 "hi PC2, are you there?" "is the simulator working?" "great, talk later" mode=gbn window=4
+at 0      chat PC1 192.168.20.22 "second chat window on PC1" mode=gbn window=4
+at 500ms  show arp R1
+at 500ms  show stats

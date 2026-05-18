@@ -1,0 +1,71 @@
+# Submission 3, test case 3
+# Everything at once. LAN A is two hubs joined by a bridge, LAN B and LAN C
+# hang off switches, and three routers in a line run RIPv2. The R1-R2 cable
+# is noisy (3% of frames corrupted). After the routes settle, a chat session
+# (Go-Back-N), a download (Selective Repeat) and an upload (Go-Back-N) run at
+# the same time and have to survive the noise.
+#
+# Tip: --layers app,tcp shows the conversation, --layers phy,mac the wire.
+
+title S3-TC3  Full stack - hubs, bridge, switches, RIP, chat and FTP together
+
+host PC1..PC7
+hub HA ports=4
+hub HB ports=3
+bridge B1
+router R1 ports=2
+router R2 ports=3
+router R3 ports=2
+switch S2 ports=2
+switch S3 ports=3
+
+link PC1 HA
+link PC2 HA
+link R1:eth0 HA
+link B1 HA
+link B1 HB
+link PC3 HB
+link PC4 HB
+
+link R1:eth1 R2:eth0 bw=100M delay=30us loss=0.03
+link R2:eth1 R3:eth0 bw=100M delay=30us
+link R2:eth2 S2 bw=100M
+link PC7 S2 bw=100M
+link R3:eth1 S3 bw=100M
+link PC5 S3 bw=100M
+link PC6 S3 bw=100M
+
+ip PC1 10.10.0.11/24 gw 10.10.0.1
+ip PC2 10.10.0.12/24 gw 10.10.0.1
+ip PC3 10.10.0.13/24 gw 10.10.0.1
+ip PC4 10.10.0.14/24 gw 10.10.0.1
+ip R1:eth0 10.10.0.1/24
+ip R1:eth1 172.16.12.1/30
+ip R2:eth0 172.16.12.2/30
+ip R2:eth1 172.16.23.1/30
+ip R2:eth2 10.20.0.1/24
+ip PC7 10.20.0.17/24 gw 10.20.0.1
+ip R3:eth0 172.16.23.2/30
+ip R3:eth1 10.30.0.1/24
+ip PC5 10.30.0.15/24 gw 10.30.0.1
+ip PC6 10.30.0.16/24 gw 10.30.0.1
+
+rip R1..R3
+
+file PC5 notes.txt size=3000
+file PC7 upload.txt "lab results from LAN B, sent up to the file server"
+serve PC5 ftp
+serve PC6 chat replies="hello LAN A|noisy link noted|bye"
+
+show topology
+show domains
+
+at 4s     show routes R1
+at 5s     ping PC3 10.30.0.15 count=2
+at 7s     chat PC1 10.30.0.16 "hello from LAN A" "this goes over the noisy link" "bye" mode=gbn window=4
+at 7s     ftp PC3 10.30.0.15 get notes.txt mode=sr window=6 mss=200
+at 7s     ftp PC7 10.30.0.15 put upload.txt mode=gbn window=4 mss=16
+at 12s    show mac B1
+at 12s    show routes R3
+at 12s    show stats
+end 15s

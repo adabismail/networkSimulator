@@ -1,0 +1,32 @@
+# Submission 3, test case 2
+# File transfer (port 21) over TCP with a sliding window. The server's
+# answer is 53 bytes ("150 report.txt 35\n" + the 35-byte file), which with
+# mss=8 becomes 7 segments. Segment 2 is lost on the way.
+# Run once with Go-Back-N and once with Selective Repeat to compare: GBN
+# resends everything from 2 onwards, SR resends only segment 2.
+
+title S3-TC2  File transfer over Go-Back-N and Selective Repeat
+
+host PC1 PC2
+switch S1 ports=2
+switch S2 ports=2
+router R1 ports=2
+
+link PC1 S1 bw=100M
+link R1:eth0 S1 bw=100M
+link R1:eth1 S2 bw=100M delay=20us
+link PC2 S2 bw=100M
+
+ip PC1 10.0.1.10/24 gw 10.0.1.1
+ip R1:eth0 10.0.1.1/24
+ip R1:eth1 10.0.2.1/24
+ip PC2 10.0.2.20/24 gw 10.0.2.1
+
+file PC2 report.txt "THIS_IS_A_NETWORK_SIMULATOR_PROJECT"
+serve PC2 ftp
+
+at 0      note Go-Back-N, window 4, segment 2 lost
+at 0      ftp PC1 10.0.2.20 get report.txt mode=gbn window=4 mss=8 lose=2
+at 1s     note same transfer with Selective Repeat
+at 1s     ftp PC1 10.0.2.20 get report.txt mode=sr window=4 mss=8 lose=2
+at 2s     show stats
